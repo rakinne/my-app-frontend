@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  backend:
+    image: lovebites-backend:latest
+    container_name: lovebites-backend
+    build:
+      context: ../lovebites-backend  # Adjust path to your backend directory
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - DESCOPE_PROJECT_ID=${DESCOPE_PROJECT_ID}
+      - DESCOPE_MANAGEMENT_KEY=${DESCOPE_MANAGEMENT_KEY}
+    networks:
+      - lovebites-network
+    restart: unless-stopped
+
+  frontend:
+    image: lovebites-frontend:latest
+    container_name: lovebites-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - VITE_DESCOPE_PROJECT_ID=${DESCOPE_PROJECT_ID}
+        - VITE_API_URL=http://localhost:8000
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - lovebites-network
+    restart: unless-stopped
+
+networks:
+  lovebites-network:
+    driver: bridge
